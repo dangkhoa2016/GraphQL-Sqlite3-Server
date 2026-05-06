@@ -2,11 +2,21 @@ const express = require('express');
 const debug = require('debug')('graphql-sqlite3-server:app');
 const { graphqlHTTP } = require('express-graphql');
 const cors = require('cors');
+const helmet = require('helmet');
+const morgan = require('morgan');
 const path = require('path');
 const fs = require('fs');
 const schema = require('./schema-graphql');
 
 const app = express();
+
+// HTTP request logger
+app.use(morgan('dev'));
+
+// Security headers
+app.use(helmet({
+  contentSecurityPolicy: (process.env.NODE_ENV === 'production') ? undefined : false,
+}));
 
 // allow cross-origin requests
 app.use(cors());

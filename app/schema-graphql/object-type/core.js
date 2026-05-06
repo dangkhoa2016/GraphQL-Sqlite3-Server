@@ -19,17 +19,17 @@ const UserType = new GraphQLObjectType({
     birthday: { type: GraphQLString },
     status: { type: GraphQLString },
     points: { type: GraphQLInt },
-    createdAt: {type: GraphQLString},
-    updatedAt: {type: GraphQLString},
+    createdAt: { type: GraphQLString },
+    updatedAt: { type: GraphQLString },
     posts: {
       type: new GraphQLList(PostType),
-      async resolve(parent, args) {
+      async resolve(parent) {
         return await Post.findAll({ where: { userId: parent.id } });
       },
     },
     comments: {
       type: new GraphQLList(CommentType),
-      async resolve(parent, args) {
+      async resolve(parent) {
         return await Comment.findAll({ where: { userId: parent.id } });
       },
     },
@@ -45,17 +45,17 @@ const PostType = new GraphQLObjectType({
     content: { type: GraphQLString },
     status: { type: GraphQLString },
     photo: { type: GraphQLString },
-    createdAt: {type: GraphQLString},
-    updatedAt: {type: GraphQLString},
+    createdAt: { type: GraphQLString },
+    updatedAt: { type: GraphQLString },
     user: {
       type: UserType,
-      async resolve(parent, args) {
+      async resolve(parent) {
         return await User.findByPk(parent.userId);
       },
     },
     comments: {
       type: new GraphQLList(CommentType),
-      async resolve(parent, args) {
+      async resolve(parent) {
         return await Comment.findAll({ where: { postId: parent.id } });
       },
     },
@@ -67,19 +67,19 @@ const CommentType = new GraphQLObjectType({
   fields: () => ({
     id: { type: GraphQLID },
     comment: { type: GraphQLString },
-    createdAt: {type: GraphQLString},
-    updatedAt: {type: GraphQLString},
+    createdAt: { type: GraphQLString },
+    updatedAt: { type: GraphQLString },
     status: { type: GraphQLString },
     post: {
       type: PostType,
-      resolve(parent, args) {
-        return Post.findByPk(parent.postId);
+      async resolve(parent) {
+        return await Post.findByPk(parent.postId);
       },
     },
     user: {
       type: UserType,
-      resolve(parent, args) {
-        return User.findByPk(parent.userId);
+      async resolve(parent) {
+        return await User.findByPk(parent.userId);
       },
     },
   })
