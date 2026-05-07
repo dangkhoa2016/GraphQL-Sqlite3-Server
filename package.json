@@ -4,7 +4,8 @@
   "description": "",
   "main": "bin/www",
   "scripts": {
-    "start": "DEBUG=graphql-sqlite3-server* nodemon bin/www"
+    "start": "DEBUG=graphql-sqlite3-server* nodemon bin/www",
+    "test": "NODE_ENV=test jest --runInBand"
   },
   "keywords": [],
   "author": "",
@@ -12,13 +13,19 @@
   "dependencies": {
     "cors": "^2.8.5",
     "debug": "^4.3.4",
+    "dotenv": "^17.4.2",
     "express": "^4.17.1",
     "express-graphql": "^0.11.0",
+    "express-rate-limit": "^8.5.1",
     "graphql": "^15.4.0",
+    "helmet": "^8.1.0",
+    "morgan": "^1.10.1",
     "sequelize": "^6.3.5",
     "sqlite3": "^5.0.0"
   },
   "devDependencies": {
-    "nodemon": "^2.0.20"
+    "jest": "^30.3.0",
+    "nodemon": "^2.0.20",
+    "supertest": "^7.2.2"
   }
 }

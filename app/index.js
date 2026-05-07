@@ -2,11 +2,27 @@ const express = require('express');
 const debug = require('debug')('graphql-sqlite3-server:app');
 const { graphqlHTTP } = require('express-graphql');
 const cors = require('cors');
+const helmet = require('helmet');
+const morgan = require('morgan');
+const rateLimit = require('express-rate-limit');
 const path = require('path');
 const fs = require('fs');
 const schema = require('./schema-graphql');
 
 const app = express();
+
+// Security middleware
+app.use(helmet());
+
+// Logging middleware
+app.use(morgan('dev'));
+
+// Rate limiting
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100 // limit each IP to 100 requests per windowMs
+});
+app.use('/graphql', limiter);
 
 // allow cross-origin requests
 app.use(cors());
@@ -46,14 +62,17 @@ app.use((req, res, next) => {
 //Global error middleware handler
 app.use(function(err, req, res, next) {
   debug('Global error', err);
-  if (err && err.status === 404) {
-    err.message = 'The page requested does not exist.';
-    res.status(404).json({ err });
-  } else {
-    if (!err.message)
-      err.message = 'Ooops! It looks like something went wrong on the server.';
-    res.status(err.status || 500).json({ err });
-  }
+
+  const status = err.status || 500;
+  const message = err.message || 'Ooops! It looks like something went wrong on the server.';
+
+  res.status(status).json({
+    error: {
+      status,
+      message,
+      ...(process.env.NODE_ENV === 'development' && { stack: err.stack })
+    }
+  });
 });
 
 module.exports = app;
