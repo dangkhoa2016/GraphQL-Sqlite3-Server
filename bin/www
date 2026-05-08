@@ -1,4 +1,4 @@
-// require('dotenv').config();
+require('dotenv').config();
 const db = require('../app/models');
 const app = require('../app/index');
 const debug = require('debug')('graphql-sqlite3-server:bin/www');

@@ -1,15 +1,38 @@
+require('dotenv').config();
 const express = require('express');
 const debug = require('debug')('graphql-sqlite3-server:app');
 const { graphqlHTTP } = require('express-graphql');
 const cors = require('cors');
+const helmet = require('helmet');
+const morgan = require('morgan');
+const rateLimit = require('express-rate-limit');
 const path = require('path');
 const fs = require('fs');
 const schema = require('./schema-graphql');
 
 const app = express();
 
+// Set security HTTP headers
+app.use(helmet({
+  contentSecurityPolicy: (process.env.NODE_ENV === 'development') ? false : undefined,
+}));
+
 // allow cross-origin requests
 app.use(cors());
+
+// HTTP request logger
+app.use(morgan('dev'));
+
+// Limit requests from same API
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100, // limit each IP to 100 requests per windowMs
+  message: 'Too many requests from this IP, please try again after 15 minutes',
+  standardHeaders: true, // Return rate limit info in the `RateLimit-*` headers
+  legacyHeaders: false, // Disable the `X-RateLimit-*` headers
+});
+
+app.use('/graphql', limiter);
 
 app.use('/favicon.ico', (req, res) => {
   res.sendFile(path.resolve(__dirname, 'imgs', 'favicon.ico'));
@@ -28,8 +51,25 @@ app.use(
 );
 
 app.use('/backup', (req, res) => {
-  fs.copyFileSync(path.resolve(__dirname, 'db', 'database.sqlite3'), path.resolve(__dirname, 'db', 'database-bak.sqlite3'));
-  res.json({ message: 'Database has been backup.' });
+  const apiKey = req.query.api_key;
+  if (!apiKey || apiKey !== process.env.BACKUP_API_KEY) {
+    return res.status(403).json({ message: 'Unauthorized access to backup.' });
+  }
+
+  try {
+    const dbPath = path.resolve(__dirname, 'db', 'database.sqlite3');
+    const bakPath = path.resolve(__dirname, 'db', 'database-bak.sqlite3');
+
+    if (!fs.existsSync(path.dirname(bakPath))) {
+       fs.mkdirSync(path.dirname(bakPath), { recursive: true });
+    }
+
+    fs.copyFileSync(dbPath, bakPath);
+    res.json({ message: 'Database has been backup.' });
+  } catch (error) {
+    debug('Backup error', error);
+    res.status(500).json({ message: 'Backup failed.' });
+  }
 });
 
 app.use('/', (req, res) => {
@@ -46,14 +86,17 @@ app.use((req, res, next) => {
 //Global error middleware handler
 app.use(function(err, req, res, next) {
   debug('Global error', err);
-  if (err && err.status === 404) {
-    err.message = 'The page requested does not exist.';
-    res.status(404).json({ err });
-  } else {
-    if (!err.message)
-      err.message = 'Ooops! It looks like something went wrong on the server.';
-    res.status(err.status || 500).json({ err });
-  }
+
+  const status = err.status || 500;
+  const message = err.message || 'Ooops! It looks like something went wrong on the server.';
+
+  res.status(status).json({
+    error: {
+      message: message,
+      status: status,
+      stack: process.env.NODE_ENV === 'development' ? err.stack : undefined
+    }
+  });
 });
 
 module.exports = app;
