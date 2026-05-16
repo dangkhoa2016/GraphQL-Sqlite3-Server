@@ -15,7 +15,7 @@ const UserPagingType = new GraphQLObjectType({
     current_page: { type: GraphQLInt },
     last_page: { type: GraphQLInt },
     total: { type: GraphQLInt },
-    data: { type: GraphQLList(UserType) }
+    data: { type: new GraphQLList(UserType) }
   })
 });
 
@@ -25,7 +25,7 @@ const PostPagingType = new GraphQLObjectType({
     current_page: { type: GraphQLInt },
     last_page: { type: GraphQLInt },
     total: { type: GraphQLInt },
-    data: { type: GraphQLList(PostType) }
+    data: { type: new GraphQLList(PostType) }
   })
 });
 
@@ -35,7 +35,7 @@ const CommentPagingType = new GraphQLObjectType({
     current_page: { type: GraphQLInt },
     last_page: { type: GraphQLInt },
     total: { type: GraphQLInt },
-    data: { type: GraphQLList(CommentType) }
+    data: { type: new GraphQLList(CommentType) }
   })
 });
 

@@ -10,12 +10,9 @@ const {
 } = require('../../models');
 
 const {
-  // GraphQLObjectType,
   GraphQLString,
   GraphQLID,
-  // GraphQLInt,
   GraphQLNonNull,
-  // GraphQLBoolean
 } = graphql;
 
 module.exports = {
@@ -31,25 +28,22 @@ module.exports = {
         type: GraphQLString
       },
     },
-    resolve(parent, args) {
-      return new Promise(async (resolve, reject) => {
-        try {
-          var comment = Comment.build({
-            comment: args.comment,
-            userId: args.userId,
-            postId: args.postId,
-            status: args.status,
-          });
-          comment = await comment.save();
-          resolve(comment);
-        } catch (ex) {
-          debug('Error addComment', ex);
-          if (ex.name === 'SequelizeValidationError')
-            reject(ex.errors[0].message);
-          else
-            reject(ex.message);
-        }
-      });
+    async resolve(parent, args) {
+      try {
+        const comment = Comment.build({
+          comment: args.comment,
+          userId: args.userId,
+          postId: args.postId,
+          status: args.status,
+        });
+        return await comment.save();
+      } catch (ex) {
+        debug('Error addComment', ex);
+        if (ex.name === 'SequelizeValidationError')
+          throw new Error(ex.errors[0].message);
+        else
+          throw new Error(ex.message);
+      }
     },
   },
   updateComment: {
@@ -67,27 +61,25 @@ module.exports = {
         type: new GraphQLNonNull(GraphQLID)
       },
     },
-    resolve(parent, args) {
-      return new Promise(async (resolve, reject) => {
-        try {
-          await Comment.update({
-            comment: args.comment,
-            userId: args.userId,
-            postId: args.postId,
-            status: args.status,
-          }, {
-            where: { id: args.id }
-          });
-          var comment = await Comment.findByPk(args.id);
-          resolve(comment);
-        } catch (ex) {
-          debug('Error updateComment', ex);
-          if (ex.name === 'SequelizeValidationError')
-            reject(ex.errors[0].message);
-          else
-            reject(ex.message);
-        }
-      });
+    async resolve(parent, args) {
+      try {
+        await Comment.update({
+          comment: args.comment,
+          userId: args.userId,
+          postId: args.postId,
+          status: args.status,
+        }, {
+          where: { id: args.id }
+        });
+        const comment = await Comment.findByPk(args.id);
+        return comment;
+      } catch (ex) {
+        debug('Error updateComment', ex);
+        if (ex.name === 'SequelizeValidationError')
+          throw new Error(ex.errors[0].message);
+        else
+          throw new Error(ex.message);
+      }
     },
   },
   deleteComment: {
@@ -95,21 +87,19 @@ module.exports = {
     args: {
       id: { type: new GraphQLNonNull(GraphQLID) },
     },
-    resolve(parent, args) {
-      return new Promise(async (resolve, reject) => {
-        try {
-          var comment = await Comment.findByPk(args.id);
-          if (comment)
-            await comment.destroy();
-          resolve(comment);
-        } catch (ex) {
-          debug('Error deleteComment', ex);
-          if (ex.name === 'SequelizeValidationError')
-            reject(ex.errors[0].message);
-          else
-            reject(ex.message);
-        }
-      });
+    async resolve(parent, args) {
+      try {
+        const comment = await Comment.findByPk(args.id);
+        if (comment)
+          await comment.destroy();
+        return comment;
+      } catch (ex) {
+        debug('Error deleteComment', ex);
+        if (ex.name === 'SequelizeValidationError')
+          throw new Error(ex.errors[0].message);
+        else
+          throw new Error(ex.message);
+      }
     },
   },
 }

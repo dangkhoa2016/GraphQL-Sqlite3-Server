@@ -10,12 +10,10 @@ const {
 } = require('../../models');
 
 const {
-  // GraphQLObjectType,
   GraphQLString,
   GraphQLID,
   GraphQLInt,
   GraphQLNonNull,
-  // GraphQLBoolean
 } = graphql;
 
 module.exports = {
@@ -39,27 +37,24 @@ module.exports = {
       },
       points: { type: GraphQLInt },
     },
-    resolve(parent, args) {
-      return new Promise(async (resolve, reject) => {
-        try {
-          var user = User.build({
-            name: args.name,
-            email: args.email,
-            phone: args.phone,
-            status: args.status,
-            birthday: args.birthday,
-            points: args.points || 0,
-          });
-          user = await user.save();
-          resolve(user);
-        } catch (ex) {
-          debug('Error addUser', ex);
-          if (ex.name === 'SequelizeValidationError')
-            reject(ex.errors[0].message);
-          else
-            reject(ex.message);
-        }
-      })
+    async resolve(parent, args) {
+      try {
+        const user = User.build({
+          name: args.name,
+          email: args.email,
+          phone: args.phone,
+          status: args.status,
+          birthday: args.birthday,
+          points: args.points || 0,
+        });
+        return await user.save();
+      } catch (ex) {
+        debug('Error addUser', ex);
+        if (ex.name === 'SequelizeValidationError')
+          throw new Error(ex.errors[0].message);
+        else
+          throw new Error(ex.message);
+      }
     },
   },
   updateUser: {
@@ -85,29 +80,27 @@ module.exports = {
       },
       id: { type: new GraphQLNonNull(GraphQLID) },
     },
-    resolve(parent, args) {
-      return new Promise(async (resolve, reject) => {
-        try {
-          await User.update({
-            name: args.name,
-            email: args.email,
-            phone: args.phone,
-            status: args.status,
-            birthday: args.birthday,
-            points: args.points || 0,
-          }, {
-            where: { id: args.id }
-          });
-          var user = await User.findByPk(args.id);
-          resolve(user);
-        } catch (ex) {
-          debug('Error updateUser', ex);
-          if (ex.name === 'SequelizeValidationError')
-            reject(ex.errors[0].message);
-          else
-            reject(ex.message);
-        }
-      });
+    async resolve(parent, args) {
+      try {
+        await User.update({
+          name: args.name,
+          email: args.email,
+          phone: args.phone,
+          status: args.status,
+          birthday: args.birthday,
+          points: args.points || 0,
+        }, {
+          where: { id: args.id }
+        });
+        const user = await User.findByPk(args.id);
+        return user;
+      } catch (ex) {
+        debug('Error updateUser', ex);
+        if (ex.name === 'SequelizeValidationError')
+          throw new Error(ex.errors[0].message);
+        else
+          throw new Error(ex.message);
+      }
     },
   },
   deleteUser: {
@@ -117,21 +110,19 @@ module.exports = {
         type: new GraphQLNonNull(GraphQLID)
       },
     },
-    resolve(parent, args) {
-      return new Promise(async (resolve, reject) => {
-        try {
-          var user = await User.findByPk(args.id);
-          if (user)
-            await user.destroy();
-          resolve(user);
-        } catch (ex) {
-          debug('Error deleteUser', ex);
-          if (ex.name === 'SequelizeValidationError')
-            reject(ex.errors[0].message);
-          else
-            reject(ex.message);
-        }
-      });
+    async resolve(parent, args) {
+      try {
+        const user = await User.findByPk(args.id);
+        if (user)
+          await user.destroy();
+        return user;
+      } catch (ex) {
+        debug('Error deleteUser', ex);
+        if (ex.name === 'SequelizeValidationError')
+          throw new Error(ex.errors[0].message);
+        else
+          throw new Error(ex.message);
+      }
     },
   },
 }
