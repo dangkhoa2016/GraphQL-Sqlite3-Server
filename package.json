@@ -4,7 +4,8 @@
   "description": "",
   "main": "bin/www",
   "scripts": {
-    "start": "DEBUG=graphql-sqlite3-server* nodemon bin/www"
+    "start": "DEBUG=graphql-sqlite3-server* nodemon bin/www",
+    "test": "NODE_ENV=test jest --detectOpenHandles --forceExit"
   },
   "keywords": [],
   "author": "",
