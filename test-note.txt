@@ -18,3 +18,220 @@ backup
 
 curl -X GET http://localhost:8080/backup
 
+--------------------------------
+
+User Queries
+
+# Get all users
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  --data-raw '{"query":"{ users { id, name, email, phone, birthday, status, points, createdAt, updatedAt } }"}'
+
+# Get user by ID
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  --data-raw '{"query":"{ getUser(id: \"1\") { id, name, email, phone, status, points } }"}'
+
+# Get users with non-existent ID (expect error)
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  --data-raw '{"query":"{ getUser(id: \"999\") { id, name } }"}'
+
+# Get users with pagination
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  --data-raw '{"query":"{ users_paging_info(page_index: 1, page_size: 2) { current_page, last_page, total, data { id, name, email, points } } }"}'
+
+--------------------------------
+
+User Mutations
+
+# Add a new user
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  --data-raw '{"query":"mutation { addUser(name: \"John Doe\", email: \"john@example.com\", phone: \"123456789\", birthday: \"1990-01-01\", points: 100, status: \"active\") { id, name, email, phone, birthday, status, points } }"}'
+
+# Add user with default points (defaults to 0)
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  --data-raw '{"query":"mutation { addUser(name: \"Jane Doe\", email: \"jane@example.com\") { id, name, email, points } }"}'
+
+# Update user
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  --data-raw '{"query":"mutation { updateUser(id: \"1\", name: \"John Updated\", email: \"john@updated.com\", points: 200) { id, name, email, points } }"}'
+
+# Delete user
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  --data-raw '{"query":"mutation { deleteUser(id: \"1\") { id, name } }"}'
+
+# Delete non-existent user (returns null)
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  --data-raw '{"query":"mutation { deleteUser(id: \"999\") { id } }"}'
+
+--------------------------------
+
+Post Queries
+
+# Get all posts
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  --data-raw '{"query":"{ posts { id, title, summary, content, photo, status, createdAt, updatedAt } }"}'
+
+# Get post by ID
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  --data-raw '{"query":"{ getPost(id: \"1\") { id, title, summary, content, status } }"}'
+
+# Get post by ID with relations (user, comments)
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  --data-raw '{"query":"{ getPost(id: \"1\") { id, title, status, user { id, name, email }, comments { id, comment, status } } }"}'
+
+# Get post with non-existent ID (expect error)
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  --data-raw '{"query":"{ getPost(id: \"999\") { id } }"}'
+
+# Get posts with pagination (page_index only, default page_size=5)
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  --data-raw '{"query":"{ posts(page_index: 1) { id, title, status } }"}'
+
+# Get posts with pagination info
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  --data-raw '{"query":"{ posts_paging_info(page_index: 1, page_size: 2) { current_page, last_page, total, data { id, title, status } } }"}'
+
+--------------------------------
+
+Post Mutations
+
+# Add a new post
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  --data-raw '{"query":"mutation { addPost(title: \"My First Post\", summary: \"A brief summary\", content: \"Full content here\", photo: \"http://example.com/photo.jpg\", status: \"active\", userId: \"1\") { id, title, summary, status, photo } }"}'
+
+# Update a post
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  --data-raw '{"query":"mutation { updatePost(id: \"1\", title: \"Updated Title\", summary: \"Updated summary\", content: \"Updated content\", status: \"draft\", userId: \"1\") { id, title, summary, status } }"}'
+
+# Delete a post
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  --data-raw '{"query":"mutation { deletePost(id: \"1\") { id, title } }"}'
+
+# Delete non-existent post (returns null)
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  --data-raw '{"query":"mutation { deletePost(id: \"999\") { id } }"}'
+
+--------------------------------
+
+Comment Queries
+
+# Get all comments
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  --data-raw '{"query":"{ comments { id, comment, status, createdAt, updatedAt } }"}'
+
+# Get comment by ID
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  --data-raw '{"query":"{ getComment(id: \"1\") { id, comment, status } }"}'
+
+# Get comment by ID with relations (post, user)
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  --data-raw '{"query":"{ getComment(id: \"1\") { id, comment, status, post { id, title }, user { id, name, email } } }"}'
+
+# Get comment with non-existent ID (expect error)
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  --data-raw '{"query":"{ getComment(id: \"999\") { id } }"}'
+
+# Get comments with pagination
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  --data-raw '{"query":"{ comments_paging_info(page_index: 1, page_size: 2) { current_page, last_page, total, data { id, comment, status } } }"}'
+
+--------------------------------
+
+Comment Mutations
+
+# Add a new comment
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  --data-raw '{"query":"mutation { addComment(postId: \"1\", userId: \"1\", comment: \"Great post!\", status: \"active\") { id, comment, status } }"}'
+
+# Update a comment
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  --data-raw '{"query":"mutation { updateComment(id: \"1\", postId: \"1\", userId: \"1\", comment: \"Updated comment\", status: \"active\") { id, comment, status } }"}'
+
+# Delete a comment
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  --data-raw '{"query":"mutation { deleteComment(id: \"1\") { id, comment } }"}'
+
+# Delete non-existent comment (returns null)
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  --data-raw '{"query":"mutation { deleteComment(id: \"999\") { id } }"}'
+
+--------------------------------
+
+Full Workflow Test (create user -> create post -> create comment -> query relations)
+
+# Step 1: Create a user (note the returned id)
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  --data-raw '{"query":"mutation { addUser(name: \"Alice Smith\", email: \"alice@test.com\", points: 50) { id, name, email, points } }"}'
+
+# Step 2: Create a post for that user (replace userId with actual id from step 1)
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  --data-raw '{"query":"mutation { addPost(title: \"Workflow Post\", summary: \"Testing workflow\", content: \"Full workflow test content\", status: \"active\", userId: \"1\") { id, title } }"}'
+
+# Step 3: Add a comment to that post
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  --data-raw '{"query":"mutation { addComment(postId: \"1\", userId: \"1\", comment: \"Workflow comment\", status: \"active\") { id, comment } }"}'
+
+# Step 4: Query the post with its user and comments
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  --data-raw '{"query":"{ getPost(id: \"1\") { id, title, status, user { id, name, email }, comments { id, comment, user { name } } } }"}'
+
+# Step 5: Query the user with their posts and comments
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  --data-raw '{"query":"{ getUser(id: \"1\") { id, name, email, posts { id, title }, comments { id, comment } } }"}'
+
+--------------------------------
+
+GraphQL Introspection
+
+# Get the full schema via introspection
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  --data-raw '{"query":"{ __schema { queryType { name }, mutationType { name }, types { name, kind } } }"}'
+
+# List available queries
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  --data-raw '{"query":"{ __type(name: \"RootQueryType\") { name, fields { name, description } } }"}'
+
+# List available mutations
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  --data-raw '{"query":"{ __type(name: \"RootMutationType\") { name, fields { name, description } } }"}'
+
+# Explore PostType fields
+curl -X POST http://localhost:8080/graphql \
+  -H "Content-Type: application/json" \
+  --data-raw '{"query":"{ __type(name: \"Post\") { name, fields { name, type { name, kind, ofType { name } } } } }"}'
+

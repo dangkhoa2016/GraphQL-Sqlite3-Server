@@ -1,0 +1,569 @@
+# GraphQL UI Queries - Use at /graphql (GraphiQL)
+
+## ========================================
+## POST QUERIES
+## ========================================
+
+# Get all posts (no pagination)
+query {
+  posts {
+    id
+    title
+    summary
+    photo
+    status
+    createdAt
+    updatedAt
+  }
+}
+
+## ========================================
+
+# Get posts with simple pagination (default page_size=5)
+query {
+  posts(page_index: 1) {
+    id
+    title
+    summary
+    photo
+    status
+  }
+}
+
+## ========================================
+
+# Get posts with full pagination info
+query Get_Posts($page_index: Int, $page_size: Int) {
+  posts_paging_info(page_index: $page_index, page_size: $page_size) {
+    current_page
+    last_page
+    total
+    data {
+      id
+      title
+      summary
+      photo
+      status
+      createdAt
+      updatedAt
+      user {
+        id
+        email
+        name
+      }
+      comments {
+        id
+        comment
+      }
+    }
+  }
+}
+# Variables:
+# { "page_index": 1, "page_size": 2 }
+
+## ========================================
+
+# Get a single post by ID
+query {
+  getPost(id: "1") {
+    id
+    title
+    summary
+    content
+    status
+    photo
+    createdAt
+    updatedAt
+  }
+}
+
+## ========================================
+
+# Get post with author and comments info
+query {
+  getPost(id: "1") {
+    id
+    title
+    status
+    photo
+    createdAt
+    user {
+      id
+      name
+      email
+    }
+    comments {
+      id
+      comment
+      status
+      createdAt
+      user {
+        id
+        name
+        email
+      }
+    }
+  }
+}
+
+
+## ========================================
+## USER QUERIES
+## ========================================
+
+# Get all users
+query {
+  users {
+    id
+    name
+    email
+    phone
+    birthday
+    status
+    points
+    createdAt
+    updatedAt
+  }
+}
+
+## ========================================
+
+# Get a user by ID
+query {
+  getUser(id: "1") {
+    id
+    name
+    email
+    phone
+    birthday
+    status
+    points
+    createdAt
+    updatedAt
+  }
+}
+
+## ========================================
+
+# Get user with posts and comments
+query {
+  getUser(id: "1") {
+    id
+    name
+    email
+    phone
+    status
+    points
+    posts {
+      id
+      title
+      status
+    }
+    comments {
+      id
+      comment
+      status
+    }
+  }
+}
+
+## ========================================
+
+# Get users with pagination
+query {
+  users_paging_info(page_index: 1, page_size: 2) {
+    current_page
+    last_page
+    total
+    data {
+      id
+      name
+      email
+      phone
+      points
+      status
+    }
+  }
+}
+
+
+## ========================================
+## COMMENT QUERIES
+## ========================================
+
+# Get all comments
+query {
+  comments {
+    id
+    comment
+    status
+    createdAt
+    updatedAt
+  }
+}
+
+## ========================================
+
+# Get a comment by ID
+query {
+  getComment(id: "1") {
+    id
+    comment
+    status
+    createdAt
+    updatedAt
+  }
+}
+
+## ========================================
+
+# Get comment with post and user info
+query {
+  getComment(id: "1") {
+    id
+    comment
+    status
+    createdAt
+    post {
+      id
+      title
+      status
+    }
+    user {
+      id
+      name
+      email
+    }
+  }
+}
+
+## ========================================
+
+# Get comments with pagination
+query {
+  comments_paging_info(page_index: 1, page_size: 2) {
+    current_page
+    last_page
+    total
+    data {
+      id
+      comment
+      status
+      createdAt
+      user {
+        name
+      }
+    }
+  }
+}
+
+
+## ========================================
+## USER MUTATIONS
+## ========================================
+
+# Add a new user (full fields)
+mutation {
+  addUser(
+    name: "John Doe"
+    email: "john@example.com"
+    phone: "123456789"
+    birthday: "1990-01-01"
+    points: 100
+    status: "active"
+  ) {
+    id
+    name
+    email
+    phone
+    birthday
+    status
+    points
+  }
+}
+
+## ========================================
+
+# Add a new user (minimal fields)
+mutation {
+  addUser(name: "Jane Doe", email: "jane@example.com") {
+    id
+    name
+    email
+    points
+  }
+}
+
+## ========================================
+
+# Update a user
+mutation {
+  updateUser(id: "1", name: "John Updated", email: "john@updated.com", points: 200) {
+    id
+    name
+    email
+    points
+    updatedAt
+  }
+}
+
+## ========================================
+
+# Delete a user
+mutation {
+  deleteUser(id: "1") {
+    id
+    name
+  }
+}
+
+
+## ========================================
+## POST MUTATIONS
+## ========================================
+
+# Add a new post
+mutation {
+  addPost(
+    title: "My First Post"
+    summary: "A brief summary"
+    content: "Full content here"
+    photo: "http://example.com/photo.jpg"
+    status: "active"
+    userId: "1"
+  ) {
+    id
+    title
+    summary
+    status
+    photo
+    createdAt
+  }
+}
+
+## ========================================
+
+# Update a post
+mutation {
+  updatePost(
+    id: "1"
+    title: "Updated Title"
+    summary: "Updated summary"
+    content: "Updated content"
+    status: "draft"
+    userId: "1"
+  ) {
+    id
+    title
+    summary
+    status
+    updatedAt
+  }
+}
+
+## ========================================
+
+# Delete a post
+mutation {
+  deletePost(id: "1") {
+    id
+    title
+  }
+}
+
+
+## ========================================
+## COMMENT MUTATIONS
+## ========================================
+
+# Add a new comment
+mutation {
+  addComment(
+    postId: "1"
+    userId: "1"
+    comment: "Great post!"
+    status: "active"
+  ) {
+    id
+    comment
+    status
+    createdAt
+  }
+}
+
+## ========================================
+
+# Update a comment
+mutation {
+  updateComment(
+    id: "1"
+    postId: "1"
+    userId: "1"
+    comment: "Updated comment"
+    status: "active"
+  ) {
+    id
+    comment
+    status
+    updatedAt
+  }
+}
+
+## ========================================
+
+# Delete a comment
+mutation {
+  deleteComment(id: "1") {
+    id
+    comment
+  }
+}
+
+
+## ========================================
+## FULL WORKFLOW TEST
+## ========================================
+
+# Step 1: Create a user
+mutation {
+  addUser(name: "Alice Smith", email: "alice@test.com", points: 50) {
+    id
+    name
+    email
+    points
+  }
+}
+
+## ========================================
+
+# Step 2: Create a post for that user (replace userId with id from step 1)
+mutation {
+  addPost(
+    title: "Workflow Post"
+    summary: "Testing workflow"
+    content: "Full workflow test content"
+    status: "active"
+    userId: "1"
+  ) {
+    id
+    title
+  }
+}
+
+## ========================================
+
+# Step 3: Add a comment to that post
+mutation {
+  addComment(postId: "1", userId: "1", comment: "Workflow comment", status: "active") {
+    id
+    comment
+  }
+}
+
+## ========================================
+
+# Step 4: Query post with user and comments
+query {
+  getPost(id: "1") {
+    id
+    title
+    status
+    user {
+      id
+      name
+      email
+    }
+    comments {
+      id
+      comment
+      user {
+        name
+      }
+    }
+  }
+}
+
+## ========================================
+
+# Step 5: Query user with posts and comments
+query {
+  getUser(id: "1") {
+    id
+    name
+    email
+    posts {
+      id
+      title
+    }
+    comments {
+      id
+      comment
+    }
+  }
+}
+
+
+## ========================================
+## INTROSPECTION (Explore schema)
+## ========================================
+
+# List available queries
+query {
+  __type(name: "RootQueryType") {
+    name
+    fields {
+      name
+      description
+    }
+  }
+}
+
+## ========================================
+
+# List available mutations
+query {
+  __type(name: "RootMutationType") {
+    name
+    fields {
+      name
+      description
+    }
+  }
+}
+
+## ========================================
+
+# Explore Post type fields
+query {
+  __type(name: "Post") {
+    name
+    fields {
+      name
+      type {
+        name
+        kind
+        ofType {
+          name
+        }
+      }
+    }
+  }
+}
+
+## ========================================
+
+# Explore full schema
+query {
+  __schema {
+    queryType {
+      name
+    }
+    mutationType {
+      name
+    }
+    types {
+      name
+      kind
+    }
+  }
+}
